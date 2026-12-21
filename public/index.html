@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D×S Multi Bot — Console de connexion</title>
+<meta name="description" content="Interface de connexion et de gestion multi-sessions WhatsApp pour D×S Multi Bot par kcorp tech.">
+<meta property="og:title" content="D×S Multi Bot — Console de connexion">
+<meta property="og:description" content="Associez et gérez vos bots WhatsApp en quelques secondes avec code d'association, assistant IA, protections automatiques et commandes essentielles.">
+<meta name="theme-color" content="#060B18">
+<link rel="icon" type="image/jpeg" href="/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060B18;
+    --surface: #0D1528;
+    --surface-hover: #131F3A;
+    --surface-subtle: #091021;
+    --border: #1E2C49;
+    --border-strong: #2E426B;
+    --text: #F8FAFC;
+    --text-secondary: #B4C6E0;
+    --text-muted: #7D93B5;
+    --sky: #38BDF8;
+    --sky-strong: #0EA5E9;
+    --sky-soft: rgba(56, 189, 248, 0.14);
+    --indigo: #818CF8;
+    --indigo-strong: #6366F1;
+    --indigo-soft: rgba(129, 140, 248, 0.16);
+    --emerald: #34D399;
+    --emerald-soft: rgba(52, 211, 153, 0.14);
+    --amber: #FBBF24;
+    --rose: #FB7185;
+    --rose-soft: rgba(251, 113, 133, 0.14);
+    --radius: 14px;
+    --radius-sm: 9px;
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse 900px 460px at 12% -6%, rgba(14, 165, 233, 0.16), transparent 65%),
+      radial-gradient(ellipse 800px 420px at 92% 4%, rgba(99, 102, 241, 0.15), transparent 62%);
+    background-repeat: no-repeat;
+    color: var(--text);
+    line-height: 1.55;
+    letter-spacing: 0.01em;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--sky);
+    outline-offset: 2px;
+  }
+
+  /* Top Bar — strictly 3 zones */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: 64px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(6, 11, 24, 0.88);
+    backdrop-filter: blur(14px);
+  }
+
+  .topbar-inner {
+    max-width: 1200px;
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+  }
+
+  .brand-wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .brand-logo-sm {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid var(--border-strong);
+    display: block;
+  }
+
+  .topnav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .topnav a {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: color 160ms ease;
+  }
+
+  .topnav a:hover {
+    color: var(--sky);
+  }
+
+  /* Buttons */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 18px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, var(--sky) 0%, #2563EB 100%);
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: filter 160ms ease, transform 140ms ease;
+  }
+
+  .btn-primary:hover {
+    filter: brightness(1.08);
+  }
+
+  .btn-primary:active {
+    transform: scale(0.98);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    filter: none;
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+
+  .btn-secondary:hover {
+    background: var(--surface-hover);
+    border-color: var(--sky);
+  }
+
+  /* Clickable Action Link Buttons */
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background-color 160ms ease, border-color 160ms ease, transform 140ms ease;
+  }
+
+  .link-btn:active {
+    transform: scale(0.98);
+  }
+
+  .link-btn svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  .link-btn-emerald {
+    background: var(--emerald-soft);
+    border-color: rgba(52, 211, 153, 0.35);
+    color: #A7F3D0;
+  }
+  .link-btn-emerald:hover {
+    background: rgba(52, 211, 153, 0.24);
+    border-color: rgba(52, 211, 153, 0.65);
+  }
+
+  .link-btn-sky {
+    background: var(--sky-soft);
+    border-color: rgba(56, 189, 248, 0.38);
+    color: #BAE6FD;
+  }
+  .link-btn-sky:hover {
+    background: rgba(56, 189, 248, 0.24);
+    border-color: rgba(56, 189, 248, 0.72);
+  }
+
+  .link-btn-indigo {
+    background: var(--indigo-soft);
+    border-color: rgba(129, 140, 248, 0.38);
+    color: #C7D2FE;
+  }
+  .link-btn-indigo:hover {
+    background: rgba(129, 140, 248, 0.26);
+    border-color: rgba(129, 140, 248, 0.7);
+  }
+
+  .btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid rgba(251, 113, 133, 0.42);
+    border-radius: var(--radius-sm);
+    background: var(--rose-soft);
+    color: #FECDD3;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .btn-danger:hover {
+    background: rgba(251, 113, 133, 0.24);
+  }
+
+  /* Page Layout */
+  .page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 24px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 44px;
+  }
+
+  /* Hero Split */
+  .hero-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.68fr);
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+  }
+
+  .hero-main {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--sky);
+    font-weight: 500;
+  }
+
+  .meta-sep {
+    color: var(--border-strong);
+  }
+
+  .hero-title {
+    margin-top: 10px;
+    font-family: var(--font-display);
+    font-size: clamp(1.95rem, 3.2vw, 2.6rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+  .hero-accent {
+    background: linear-gradient(90deg, var(--sky), var(--indigo));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-subtitle {
+    margin-top: 12px;
+    font-size: 15px;
+    color: var(--text-secondary);
+    max-width: 58ch;
+  }
+
+  /* Pairing Form */
+  .pair-block {
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .field-label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .pair-row {
+    display: grid;
+    grid-template-columns: 168px minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+
+  .control {
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+    color: var(--text);
+    font-size: 14px;
+    transition: border-color 150ms ease;
+  }
+
+  .control:focus {
+    outline: none;
+    border-color: var(--sky);
+  }
+
+  .control-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+
+  .btn-pair {
+    height: 44px;
+    padding: 0 22px;
+  }
+
+  .pair-hint {
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .pair-hint code {
+    font-family: var(--font-mono);
+    color: var(--sky);
+  }
+
+  .feedback-inline {
+    display: none;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+  }
+
+  .feedback-inline.show {
+    display: flex;
+  }
+
+  .feedback-inline.error {
+    background: var(--rose-soft);
+    border: 1px solid rgba(251, 113, 133, 0.35);
+    color: #FECDD3;
+  }
+
+  .feedback-inline.loading {
+    background: var(--sky-soft);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #BAE6FD;
+  }
+
+  .code-result {
+    display: none;
+    margin-top: 4px;
+    padding: 18px 20px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .code-result.show {
+    display: flex;
+  }
+
+  .code-result-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .code-value {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--sky);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    user-select: all;
+  }
+
+  .steps-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 20px;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .steps-list span strong {
+    font-family: var(--font-mono);
+    color: var(--sky);
+    margin-right: 4px;
+  }
+
+  /* Hero Side Panel: Logo & Clickable Action Link Buttons */
+  .hero-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    gap: 18px;
+  }
+
+  .logo-showcase {
+    width: 100%;
+    max-width: 210px;
+    aspect-ratio: 1 / 1;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-showcase img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .logo-fallback {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #0C2344, #1E1B4B);
+    color: var(--sky);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 40px;
+  }
+
+  .owner-meta {
+    width: 100%;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .owner-name {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .server-state {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  .server-state.online { color: var(--emerald); }
+  .server-state.offline { color: var(--rose); }
+
+  .side-btn-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .side-btn-grid .link-btn {
+    width: 100%;
+  }
+
+  /* 4-column full-width KPI Strip */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .kpi-cell {
+    padding: 20px 24px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .kpi-cell:last-child {
+    border-right: none;
+  }
+
+  .kpi-label {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .kpi-value {
+    font-family: var(--font-mono);
+    font-size: 26px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .kpi-sky { color: var(--sky); }
+  .kpi-emerald { color: var(--emerald); }
+  .kpi-indigo { color: var(--indigo); }
+  .kpi-white { color: var(--text); }
+
+  .kpi-note {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Section Header */
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .section-desc {
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  /* AI Assistant Tester */
+  .ai-form {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .ai-input {
+    flex: 1;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+    color: var(--text);
+    font-size: 14px;
+    resize: vertical;
+  }
+
+  .ai-input:focus {
+    outline: none;
+    border-color: var(--indigo);
+  }
+
+  .ai-answer {
+    display: none;
+    margin-top: 14px;
+    padding: 16px 18px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+    border: 1px solid rgba(129, 140, 248, 0.35);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+  }
+
+  .ai-answer.show {
+    display: block;
+  }
+
+  .ai-answer.error {
+    border-color: rgba(251, 113, 133, 0.4);
+    background: var(--rose-soft);
+    color: #FECDD3;
+  }
+
+  .ai-note {
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .ai-note code {
+    font-family: var(--font-mono);
+    color: var(--indigo);
+  }
+
+  /* Tables */
+  .table-wrap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 720px;
+  }
+
+  th {
+    text-align: left;
+    padding: 12px 18px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-subtle);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 14px 18px;
+    font-size: 13.5px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:hover {
+    background: var(--surface-hover);
+  }
+
+  .mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .state-text {
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .state-online { color: var(--emerald); }
+  .state-connecting { color: var(--amber); }
+  .state-offline { color: var(--rose); }
+
+  .toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-subtle);
+    color: var(--text-secondary);
+    border-radius: 7px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+  }
+
+  .toggle-btn[aria-pressed="true"] {
+    border-color: rgba(52, 211, 153, 0.45);
+    background: var(--emerald-soft);
+    color: #A7F3D0;
+  }
+
+  .empty-state {
+    padding: 44px 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .empty-state h3 {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .empty-state p {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    max-width: 46ch;
+  }
+
+  /* Command Toolbar */
+  .cmd-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .segmented {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow-x: auto;
+    max-width: 100%;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .seg-btn:hover {
+    color: var(--text);
+  }
+
+  .seg-btn.active {
+    background: var(--indigo-soft);
+    color: #E0E7FF;
+    box-shadow: inset 0 0 0 1px rgba(129, 140, 248, 0.35);
+  }
+
+  .search-input {
+    width: 280px;
+    max-width: 100%;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13.5px;
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--sky);
+  }
+
+  .cmd-usage {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--sky);
+    white-space: nowrap;
+  }
+
+  .cmd-aliases {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .cmd-copy {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  /* Footer with Clickable Link Buttons */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 0 8px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 60;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    background: #13223D;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 960px) {
+    .hero-split {
+      grid-template-columns: 1fr;
+    }
+    .hero-side {
+      flex-direction: row;
+      text-align: left;
+      align-items: center;
+    }
+    .logo-showcase {
+      max-width: 140px;
+      flex-shrink: 0;
+    }
+    .owner-meta {
+      padding-top: 0;
+      border-top: none;
+    }
+    .side-btn-grid {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+    .side-btn-grid .link-btn {
+      width: auto;
+    }
+    .kpi-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .kpi-cell:nth-child(2) {
+      border-right: none;
+    }
+    .kpi-cell:nth-child(1),
+    .kpi-cell:nth-child(2) {
+      border-bottom: 1px solid var(--border);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .topnav {
+      display: none;
+    }
+    .topbar-inner {
+      padding: 0 16px;
+      gap: 16px;
+    }
+    .page {
+      padding: 24px 16px 48px;
+      gap: 32px;
+    }
+    .panel {
+      padding: 20px;
+    }
+    .pair-row,
+    .ai-form,
+    .steps-list {
+      grid-template-columns: 1fr;
+      flex-direction: column;
+    }
+    .hero-side {
+      flex-direction: column;
+      text-align: center;
+    }
+    .side-btn-grid {
+      flex-direction: column;
+    }
+    .side-btn-grid .link-btn {
+      width: 100%;
+    }
+    .kpi-strip {
+      grid-template-columns: 1fr;
+    }
+    .kpi-cell {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .kpi-cell:last-child {
+      border-bottom: none;
+    }
+    .search-input {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#connexion" class="brand-wordmark">
+        <img src="/logo.jpg" alt="Logo D×S Multi Bot" class="brand-logo-sm" referrerpolicy="no-referrer" onerror="this.style.display='none'">
+        <span>D×S Multi Bot</span>
+      </a>
+      <nav class="topnav" aria-label="Navigation principale">
+        <a href="#connexion">Connexion</a>
+        <a href="#sessions">Sessions</a>
+        <a href="#assistant">Assistant IA</a>
+        <a href="#commandes">Commandes</a>
+      </nav>
+      <button type="button" class="btn-primary" id="headerPairBtn">Associer un bot</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- Hero Split: Pairing Console + Identity & Clickable Buttons -->
+    <section id="connexion" class="hero-split">
+      <div class="panel hero-main">
+        <div>
+          <div class="meta-line">
+            <span id="metaEdition">WhatsApp Multi-Device</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span id="metaPrefix">Préfixe : .</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span id="metaOwner">kcorp tech</span>
+          </div>
+          <h1 class="hero-title">Connectez et pilotez vos <span class="hero-accent">bots WhatsApp</span></h1>
+          <p class="hero-subtitle">
+            Associez un numéro par code à 8 caractères, activez la bienvenue avec photo de profil, l’antilink, l’anti-vue unique et l’assistant <strong>.ai</strong> depuis une seule interface.
+          </p>
+        </div>
+
+        <form class="pair-block" id="pairForm" novalidate>
+          <label class="field-label" for="phoneInput">Association par numéro WhatsApp</label>
+          <div class="pair-row">
+            <select id="countryCode" class="control control-mono" aria-label="Indicatif pays">
+              <option value="">Tous pays (+)</option>
+              <optgroup label="Afrique">
+                <option value="237">CM +237</option>
+                <option value="225">CI +225</option>
+                <option value="221">SN +221</option>
+                <option value="241">GA +241</option>
+                <option value="242">CG +242</option>
+                <option value="243">CD +243</option>
+                <option value="229">BJ +229</option>
+                <option value="228">TG +228</option>
+                <option value="226">BF +226</option>
+                <option value="223">ML +223</option>
+                <option value="224">GN +224</option>
+                <option value="227">NE +227</option>
+                <option value="235">TD +235</option>
+                <option value="236">CF +236</option>
+                <option value="212">MA +212</option>
+                <option value="213">DZ +213</option>
+                <option value="216">TN +216</option>
+                <option value="233">GH +233</option>
+                <option value="234">NG +234</option>
+                <option value="254">KE +254</option>
+                <option value="27">ZA +27</option>
+              </optgroup>
+              <optgroup label="Europe & Amériques">
+                <option value="33">FR +33</option>
+                <option value="32">BE +32</option>
+                <option value="41">CH +41</option>
+                <option value="34">ES +34</option>
+                <option value="39">IT +39</option>
+                <option value="49">DE +49</option>
+                <option value="44">UK +44</option>
+                <option value="351">PT +351</option>
+                <option value="1">US/CA +1</option>
+                <option value="55">BR +55</option>
+              </optgroup>
+              <optgroup label="Asie & Moyen-Orient">
+                <option value="971">AE +971</option>
+                <option value="91">IN +91</option>
+                <option value="62">ID +62</option>
+                <option value="86">CN +86</option>
+              </optgroup>
+            </select>
+            <input
+              id="phoneInput"
+              type="tel"
+              inputmode="tel"
+              class="control control-mono"
+              placeholder="+2376... / +22507... / +336..."
+              autocomplete="tel"
+              aria-describedby="pairHint"
+              required
+            >
+            <button type="submit" class="btn-primary btn-pair" id="pairSubmitBtn">Obtenir un code</button>
+          </div>
+          <div class="pair-hint" id="pairHint">
+            Tous les pays sont acceptés (avec <code>+</code> ou <code>00</code>). Sur WhatsApp : <code>.pair +numéro</code> ou <code>.auth @user</code>.
+          </div>
+
+          <div class="feedback-inline" id="pairFeedback" role="status" aria-live="polite"></div>
+
+          <div class="code-result" id="codeResult">
+            <div class="code-result-top">
+              <div>
+                <div style="font-size: 12px; color: var(--text-secondary);">Code d’association pour <span id="codePhone" class="mono-num"></span></div>
+                <div class="code-value" id="codeValue" title="Cliquer pour copier">---- ----</div>
+              </div>
+              <button type="button" class="btn-secondary" id="copyCodeBtn">Copier le code</button>
+            </div>
+            <div class="steps-list">
+              <span><strong>1.</strong> Ouvrez WhatsApp sur le téléphone</span>
+              <span><strong>2.</strong> Menu → Appareils connectés</span>
+              <span><strong>3.</strong> Connecter un appareil → Avec numéro</span>
+              <span><strong>4.</strong> Saisissez le code ci-dessus</span>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <aside class="panel hero-side" aria-label="Identité et liens rapides">
+        <div class="logo-showcase">
+          <img
+            src="/logo.jpg"
+            alt="Emblème D×S Multi Bot"
+            id="botLogoImg"
+            referrerPolicy="no-referrer"
+            onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';"
+          >
+          <div id="logoFallback" class="logo-fallback" aria-hidden="true">D×S</div>
+        </div>
+        <div class="owner-meta">
+          <div>
+            <div class="owner-name" id="ownerCardName">D×S Multi Bot · kcorp tech</div>
+            <div class="server-state" id="serverStateText">Vérification du serveur…</div>
+          </div>
+          <div class="side-btn-grid">
+            <a id="sideWaLink" class="link-btn link-btn-emerald" href="https://wa.me/237687960259" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <span id="sideWaText">WhatsApp +237687960259</span>
+            </a>
+            <a id="sideChannelLink" class="link-btn link-btn-sky" href="https://whatsapp.com/channel/0029VbE0WHTKWEKo9iyxl43e" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+              <span>Rejoindre la chaîne</span>
+            </a>
+            <a id="sideGithubLink" class="link-btn link-btn-indigo" href="https://github.com/kc04p" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+              <span>Ouvrir GitHub</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Full-Width Real Metrics Strip -->
+    <section class="kpi-strip" aria-label="Indicateurs en direct">
+      <div class="kpi-cell">
+        <div class="kpi-label">Bots connectés</div>
+        <div class="kpi-value kpi-emerald" id="kpiConnected">0</div>
+        <div class="kpi-note" id="kpiTotalNote">0 session chargée</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Sessions enregistrées</div>
+        <div class="kpi-value kpi-sky" id="kpiStored">0</div>
+        <div class="kpi-note">Reconnexion automatique</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Temps actif serveur</div>
+        <div class="kpi-value kpi-white" id="kpiUptime">0s</div>
+        <div class="kpi-note">Depuis le dernier démarrage</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Commandes disponibles</div>
+        <div class="kpi-value kpi-indigo" id="kpiCommands">0</div>
+        <div class="kpi-note">IA, groupe, médias et sécurité</div>
+      </div>
+    </section>
+
+    <!-- Live Sessions Management -->
+    <section id="sessions" class="section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Sessions actives</h2>
+          <p class="section-desc">Activez ou désactivez les protections en temps réel pour chaque numéro connecté.</p>
+        </div>
+        <button type="button" class="btn-secondary" id="refreshStatusBtn">Actualiser</button>
+      </div>
+
+      <div class="table-wrap" id="sessionsContainer">
+        <div class="empty-state">
+          <h3>Chargement des sessions…</h3>
+          <p>Récupération de l’état des bots auprès du serveur.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Tester Section (.ai) -->
+    <section id="assistant" class="section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Assistant IA intégré (.ai)</h2>
+          <p class="section-desc">Testez la commande <strong>.ai</strong> propulsée par Gemini directement depuis la console ou dans vos groupes WhatsApp.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <form id="aiForm" class="ai-form" novalidate>
+          <input
+            type="text"
+            id="aiPromptInput"
+            class="ai-input"
+            placeholder="Posez une question à D×S AI (ex : Écris une règle courte pour un groupe WhatsApp)"
+            maxlength="2000"
+            required
+          >
+          <button type="submit" class="btn-primary" id="aiSubmitBtn" style="height: 44px; padding: 0 22px;">Demander à l’IA</button>
+        </form>
+        <div id="aiAnswer" class="ai-answer" role="status" aria-live="polite"></div>
+        <div class="ai-note">
+          Sur WhatsApp, utilisez <code>.ai &lt;question&gt;</code> (API Gemini gratuite, texte ou image citée). La génération d’images <code>.img</code> nécessite une clé API payante dans Settings &gt; Secrets.
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Command Explorer -->
+    <section id="commandes" class="section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Catalogue des commandes</h2>
+          <p class="section-desc">Filtrez par catégorie ou recherchez une commande pour copier sa syntaxe exacte.</p>
+        </div>
+      </div>
+
+      <div class="cmd-toolbar">
+        <div class="segmented" role="tablist" aria-label="Filtrer les commandes">
+          <button type="button" class="seg-btn active" data-cat="all" role="tab" aria-selected="true">Toutes</button>
+          <button type="button" class="seg-btn" data-cat="general" role="tab" aria-selected="false">Général</button>
+          <button type="button" class="seg-btn" data-cat="group" role="tab" aria-selected="false">Groupe</button>
+          <button type="button" class="seg-btn" data-cat="protection" role="tab" aria-selected="false">Protections</button>
+          <button type="button" class="seg-btn" data-cat="media" role="tab" aria-selected="false">Médias</button>
+        </div>
+        <input type="search" class="search-input" id="cmdSearch" placeholder="Rechercher (.ai, .pair, .img, .vv…)" aria-label="Rechercher une commande">
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Commande</th>
+              <th>Description</th>
+              <th>Accès</th>
+              <th style="text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="commandsTbody">
+            <tr>
+              <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 28px;">Chargement des commandes…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer with Clickable Action Buttons -->
+    <footer id="contact" class="footer">
+      <div>D×S Multi Bot · Développé par <strong style="color: var(--text);">kcorp tech</strong></div>
+      <div class="footer-links">
+        <a id="footerWaLink" class="link-btn link-btn-emerald" style="height: 36px;" href="https://wa.me/237687960259" target="_blank" rel="noopener noreferrer">Contacter WhatsApp</a>
+        <a id="footerChannelLink" class="link-btn link-btn-sky" style="height: 36px;" href="https://whatsapp.com/channel/0029VbE0WHTKWEKo9iyxl43e" target="_blank" rel="noopener noreferrer">Chaîne officielle</a>
+        <a id="footerGithubLink" class="link-btn link-btn-indigo" style="height: 36px;" href="https://github.com/kc04p" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button type="button" class="btn-secondary" style="height: 36px;" id="copyShareLinkBtn">Copier le lien du panel</button>
+      </div>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  const state = {
+    currentCode: '',
+    activeCategory: 'all',
+    commands: [],
+    bots: [],
+    confirmDisconnect: null,
+    toastTimer: null
+  };
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function showToast(message) {
+    const el = document.getElementById('toast');
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  async function copyText(text, label) {
+    if (!text) return;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const input = document.createElement('input');
+        input.value = text;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        document.body.removeChild(input);
+      }
+      showToast(label || 'Copié dans le presse-papiers');
+    } catch {
+      showToast('Copie impossible manuellement');
+    }
+  }
+
+  function formatDuration(seconds) {
+    const s = Math.max(0, Math.floor(seconds || 0));
+    const d = Math.floor(s / 86400);
+    const h = Math.floor((s % 86400) / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    if (d > 0) return `${d}j ${h}h`;
+    if (h > 0) return `${h}h ${m}m`;
+    if (m > 0) return `${m}m ${sec}s`;
+    return `${sec}s`;
+  }
+
+  function scopeLabel(scope) {
+    if (scope === 'owner') return 'Propriétaire';
+    if (scope === 'admin') return 'Admin groupe';
+    if (scope === 'group') return 'Groupe';
+    return 'Tous';
+  }
+
+  function focusPairing() {
+    const input = document.getElementById('phoneInput');
+    document.getElementById('connexion').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => input.focus(), 220);
+  }
+
+  function renderSessions() {
+    const container = document.getElementById('sessionsContainer');
+    if (!state.bots.length) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <h3>Aucun bot connecté pour le moment</h3>
+          <p>Saisissez un numéro WhatsApp ci-dessus ou utilisez la commande .pair pour démarrer votre première session.</p>
+          <button type="button" class="btn-primary" id="emptyPairBtn">Associer mon premier bot</button>
+        </div>
+      `;
+      const btn = document.getElementById('emptyPairBtn');
+      if (btn) btn.addEventListener('click', focusPairing);
+      return;
+    }
+
+    const rows = state.bots.map((bot) => {
+      const num = escapeHtml(bot.number);
+      const isOnline = bot.connected || bot.status === 'online';
+      const statusClass = isOnline ? 'state-online' : bot.status === 'connecting' ? 'state-connecting' : 'state-offline';
+      const statusLabel = isOnline ? 'Connecté' : bot.status === 'connecting' ? 'En attente' : 'Déconnecté';
+      const isConfirming = state.confirmDisconnect === bot.number;
+
+      return `
+        <tr>
+          <td class="mono-num">+${num}</td>
+          <td><span class="state-text ${statusClass}">${statusLabel}</span></td>
+          <td>
+            <button type="button" class="toggle-btn" data-action="toggle" data-num="${num}" data-key="antilink" data-val="${!bot.antilink}" aria-pressed="${Boolean(bot.antilink)}">
+              Antilink : ${bot.antilink ? 'ON' : 'OFF'}
+            </button>
+          </td>
+          <td>
+            <button type="button" class="toggle-btn" data-action="toggle" data-num="${num}" data-key="welcome" data-val="${!bot.welcome}" aria-pressed="${Boolean(bot.welcome)}">
+              Bienvenue : ${bot.welcome ? 'ON' : 'OFF'}
+            </button>
+          </td>
+          <td>
+            <button type="button" class="toggle-btn" data-action="toggle" data-num="${num}" data-key="antivv" data-val="${!bot.antivv}" aria-pressed="${Boolean(bot.antivv)}">
+              Anti-VV : ${bot.antivv ? 'ON' : 'OFF'}
+            </button>
+          </td>
+          <td>
+            <button type="button" class="toggle-btn" data-action="mode" data-num="${num}" data-val="${bot.mode === 'private' ? 'public' : 'private'}" aria-pressed="${bot.mode === 'private'}">
+              ${bot.mode === 'private' ? 'Privé' : 'Public'}
+            </button>
+          </td>
+          <td class="mono-num" style="text-align: right;">${Number(bot.messagesHandled || 0)}</td>
+          <td style="text-align: right;">
+            ${isConfirming
+              ? `<button type="button" class="btn-danger" data-action="confirm-disconnect" data-num="${num}">Confirmer</button>`
+              : `<button type="button" class="btn-secondary" style="height: 32px; font-size: 12px;" data-action="ask-disconnect" data-num="${num}">Déconnecter</button>`
+            }
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    container.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Numéro</th>
+            <th>Statut</th>
+            <th>Antilink</th>
+            <th>Bienvenue</th>
+            <th>Anti-VV</th>
+            <th>Mode</th>
+            <th style="text-align: right;">Cmds</th>
+            <th style="text-align: right;">Session</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  function renderCommands() {
+    const tbody = document.getElementById('commandsTbody');
+    const query = (document.getElementById('cmdSearch').value || '').trim().toLowerCase();
+
+    const filtered = state.commands.filter((cmd) => {
+      if (state.activeCategory !== 'all' && cmd.category !== state.activeCategory) return false;
+      if (!query) return true;
+      const hay = `${cmd.name} ${cmd.usage} ${cmd.desc} ${(cmd.aliases || []).join(' ')}`.toLowerCase();
+      return hay.includes(query);
+    });
+
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding: 28px; color: var(--text-muted);">Aucune commande ne correspond à « ${escapeHtml(query)} ».</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map((cmd) => {
+      const aliases = cmd.aliases?.length ? `Alias : ${cmd.aliases.map((a) => '.' + escapeHtml(a)).join(', ')}` : '';
+      return `
+        <tr>
+          <td>
+            <div class="cmd-usage">${escapeHtml(cmd.usage)}</div>
+            ${aliases ? `<div class="cmd-aliases">${aliases}</div>` : ''}
+          </td>
+          <td style="color: var(--text-secondary);">${escapeHtml(cmd.desc)}</td>
+          <td style="color: var(--text-muted); white-space: nowrap;">${escapeHtml(scopeLabel(cmd.scope))}</td>
+          <td style="text-align: right;">
+            <button type="button" class="btn-secondary cmd-copy" data-copy="${escapeHtml(cmd.usage)}">Copier</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  async function loadStatus() {
+    const stateEl = document.getElementById('serverStateText');
+    try {
+      const res = await fetch('/api/status');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+
+      state.bots = Array.isArray(data.bots) ? data.bots : [];
+      document.getElementById('kpiConnected').textContent = String(data.connected ?? 0);
+      document.getElementById('kpiTotalNote').textContent = `${data.total ?? 0} session(s) chargée(s)`;
+      document.getElementById('kpiStored').textContent = String(data.stored ?? 0);
+      document.getElementById('kpiUptime').textContent = formatDuration(data.uptime);
+      document.getElementById('kpiCommands').textContent = String(data.commandCount ?? state.commands.length);
+
+      if (data.prefix) {
+        document.getElementById('metaPrefix').textContent = `Préfixe : ${data.prefix}`;
+      }
+      if (data.ownerName) {
+        document.getElementById('metaOwner').textContent = data.ownerName;
+        document.getElementById('ownerCardName').textContent = `${data.botName || 'D×S Multi Bot'} · ${data.ownerName}`;
+      }
+      if (data.ownerNumber) {
+        const waUrl = `https://wa.me/${encodeURIComponent(data.ownerNumber)}`;
+        document.getElementById('sideWaLink').href = waUrl;
+        document.getElementById('sideWaText').textContent = `WhatsApp +${data.ownerNumber}`;
+        document.getElementById('footerWaLink').href = waUrl;
+      }
+      if (data.channelUrl) {
+        document.getElementById('sideChannelLink').href = data.channelUrl;
+        document.getElementById('footerChannelLink').href = data.channelUrl;
+      }
+      if (data.githubUrl) {
+        document.getElementById('sideGithubLink').href = data.githubUrl;
+        document.getElementById('footerGithubLink').href = data.githubUrl;
+      }
+
+      stateEl.textContent = 'Serveur opérationnel';
+      stateEl.className = 'server-state online';
+      renderSessions();
+    } catch {
+      stateEl.textContent = 'Serveur indisponible';
+      stateEl.className = 'server-state offline';
+    }
+  }
+
+  async function loadCommands() {
+    try {
+      const res = await fetch('/api/commands');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      state.commands = Array.isArray(data.commands) ? data.commands : [];
+      document.getElementById('kpiCommands').textContent = String(state.commands.length);
+      renderCommands();
+    } catch {
+      document.getElementById('commandsTbody').innerHTML =
+        `<tr><td colspan="4" style="text-align:center; padding: 24px; color: #FECDD3;">Impossible de charger la liste des commandes.</td></tr>`;
+    }
+  }
+
+  function setPairFeedback(type, message) {
+    const el = document.getElementById('pairFeedback');
+    if (!message) {
+      el.className = 'feedback-inline';
+      el.textContent = '';
+      return;
+    }
+    el.className = `feedback-inline show ${type}`;
+    el.textContent = message;
+  }
+
+  function resolveInternationalNumber() {
+    const prefix = document.getElementById('countryCode').value;
+    const typed = document.getElementById('phoneInput').value.trim();
+    const hasIntlPrefix = typed.startsWith('+') || typed.replace(/\s+/g, '').startsWith('00');
+    let digits = typed.replace(/\D/g, '');
+    if (!typed.startsWith('+') && digits.startsWith('00') && digits.length >= 8) {
+      digits = digits.slice(2);
+    }
+    if (!digits) return '';
+    if (hasIntlPrefix || !prefix) return digits;
+    return digits.startsWith(prefix) ? digits : `${prefix}${digits}`;
+  }
+
+  function updatePairHint() {
+    const hint = document.getElementById('pairHint');
+    const resolved = resolveInternationalNumber();
+    if (resolved && /^\d{6,15}$/.test(resolved)) {
+      hint.innerHTML = `Numéro international prêt : <code>+${escapeHtml(resolved)}</code> · Tous les pays sont acceptés.`;
+    } else {
+      hint.innerHTML = `Tous les pays sont acceptés (avec <code>+</code> ou <code>00</code>). Sur WhatsApp : <code>.pair +numéro</code> ou <code>.auth @user</code>.`;
+    }
+  }
+
+  async function handlePairSubmit(event) {
+    event.preventDefault();
+    const fullNumber = resolveInternationalNumber();
+
+    if (!/^\d{6,15}$/.test(fullNumber)) {
+      setPairFeedback('error', 'Veuillez saisir un numéro international valide avec son indicatif pays (ex : +237687960259, +22507..., +336..., +1...).');
+      document.getElementById('phoneInput').focus();
+      return;
+    }
+
+    const submitBtn = document.getElementById('pairSubmitBtn');
+    const codeResult = document.getElementById('codeResult');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Génération…';
+    codeResult.classList.remove('show');
+    setPairFeedback('loading', `Initialisation de la session WhatsApp pour +${fullNumber}…`);
+
+    try {
+      const res = await fetch('/api/pair', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ number: fullNumber })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.code) {
+        throw new Error(data.error || 'Échec de génération du code');
+      }
+
+      state.currentCode = data.code;
+      document.getElementById('codePhone').textContent = `+${data.number}`;
+      document.getElementById('codeValue').textContent = data.code;
+      codeResult.classList.add('show');
+      setPairFeedback('', '');
+      await copyText(data.rawCode || data.code, `Code ${data.code} copié`);
+      loadStatus();
+    } catch (err) {
+      setPairFeedback('error', err.message || 'Impossible de joindre le serveur.');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Obtenir un code';
+    }
+  }
+
+  async function handleAiSubmit(event) {
+    event.preventDefault();
+    const input = document.getElementById('aiPromptInput');
+    const prompt = input.value.trim();
+    const btn = document.getElementById('aiSubmitBtn');
+    const answerEl = document.getElementById('aiAnswer');
+
+    if (!prompt) {
+      answerEl.className = 'ai-answer show error';
+      answerEl.textContent = 'Veuillez saisir une question avant de lancer la demande.';
+      input.focus();
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Réflexion…';
+    answerEl.className = 'ai-answer show';
+    answerEl.textContent = 'Réponse en cours…';
+
+    try {
+      const res = await fetch('/api/ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.reply) {
+        throw new Error(data.error || 'Aucune réponse reçue.');
+      }
+      answerEl.className = 'ai-answer show';
+      answerEl.textContent = data.reply;
+    } catch (err) {
+      answerEl.className = 'ai-answer show error';
+      answerEl.textContent = err.message || 'Erreur lors de la requête IA.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Demander à l’IA';
+    }
+  }
+
+  // Event delegation for Sessions Table
+  document.getElementById('sessionsContainer').addEventListener('click', async (event) => {
+    const btn = event.target.closest('button[data-action]');
+    if (!btn) return;
+    const action = btn.dataset.action;
+    const num = btn.dataset.num;
+
+    if (action === 'toggle') {
+      const key = btn.dataset.key;
+      const val = btn.dataset.val === 'true';
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ number: num, [key]: val })
+        });
+        if (!res.ok) throw new Error();
+        showToast(`${key} mis à jour pour +${num}`);
+        await loadStatus();
+      } catch {
+        showToast('Échec de la mise à jour');
+        btn.disabled = false;
+      }
+      return;
+    }
+
+    if (action === 'mode') {
+      const mode = btn.dataset.val;
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ number: num, mode })
+        });
+        if (!res.ok) throw new Error();
+        showToast(`Mode ${mode} activé pour +${num}`);
+        await loadStatus();
+      } catch {
+        showToast('Échec du changement de mode');
+        btn.disabled = false;
+      }
+      return;
+    }
+
+    if (action === 'ask-disconnect') {
+      state.confirmDisconnect = num;
+      renderSessions();
+      return;
+    }
+
+    if (action === 'confirm-disconnect') {
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/disconnect', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ number: num })
+        });
+        if (!res.ok) throw new Error();
+        state.confirmDisconnect = null;
+        showToast(`Session +${num} déconnectée`);
+        await loadStatus();
+      } catch {
+        showToast('Impossible de déconnecter cette session');
+        btn.disabled = false;
+      }
+    }
+  });
+
+  // Event delegation for Command Explorer
+  document.querySelector('.segmented').addEventListener('click', (event) => {
+    const btn = event.target.closest('.seg-btn');
+    if (!btn) return;
+    document.querySelectorAll('.seg-btn').forEach((b) => {
+      b.classList.remove('active');
+      b.setAttribute('aria-selected', 'false');
+    });
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+    state.activeCategory = btn.dataset.cat;
+    renderCommands();
+  });
+
+  document.getElementById('cmdSearch').addEventListener('input', renderCommands);
+
+  document.getElementById('commandsTbody').addEventListener('click', (event) => {
+    const btn = event.target.closest('button[data-copy]');
+    if (!btn) return;
+    copyText(btn.dataset.copy, `Syntaxe copiée : ${btn.dataset.copy}`);
+  });
+
+  document.getElementById('pairForm').addEventListener('submit', handlePairSubmit);
+  document.getElementById('phoneInput').addEventListener('input', updatePairHint);
+  document.getElementById('countryCode').addEventListener('change', updatePairHint);
+  document.getElementById('aiForm').addEventListener('submit', handleAiSubmit);
+  document.getElementById('headerPairBtn').addEventListener('click', focusPairing);
+  document.getElementById('refreshStatusBtn').addEventListener('click', loadStatus);
+  document.getElementById('copyShareLinkBtn').addEventListener('click', () => {
+    copyText(window.location.origin, 'Lien du panel copié');
+  });
+  document.getElementById('copyCodeBtn').addEventListener('click', () => {
+    copyText(state.currentCode.replace(/-/g, ''), 'Code d’association copié');
+  });
+  document.getElementById('codeValue').addEventListener('click', () => {
+    copyText(state.currentCode.replace(/-/g, ''), 'Code d’association copié');
+  });
+
+  loadCommands();
+  loadStatus();
+  setInterval(loadStatus, 4000);
+</script>
+</body>
+</html>
