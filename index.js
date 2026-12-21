@@ -5,6 +5,7 @@ const {
   DisconnectReason,
   downloadMediaMessage,
   makeCacheableSignalKeyStore,
+  fetchLatestBaileysVersion,
   Browsers
 } = require('@whiskeysockets/baileys');
 const { Boom } = require('@hapi/boom');
@@ -336,10 +337,31 @@ async function fetchMediaWithFallback(sock, jid, fallbackGroupJid) {
   return null;
 }
 
+let cachedWaVersion = null;
+let cachedWaVersionAt = 0;
+
+async function getWaVersion() {
+  const SIX_HOURS = 6 * 60 * 60 * 1000;
+  if (cachedWaVersion && Date.now() - cachedWaVersionAt < SIX_HOURS) {
+    return cachedWaVersion;
+  }
+  try {
+    const { version } = await fetchLatestBaileysVersion();
+    if (Array.isArray(version) && version.length === 3) {
+      cachedWaVersion = version;
+      cachedWaVersionAt = Date.now();
+      return version;
+    }
+  } catch (err) {
+    console.warn('fetchLatestBaileysVersion failed:', err.message);
+  }
+  return cachedWaVersion || undefined;
+}
+
 async function startSession(rawNumber) {
   const number = getNumber(rawNumber);
   if (!isValidNumber(number)) {
-    throw new Error('Numéro invalide (ex: 2376XXXXXXXX)');
+    throw new Error('Numéro invalide. Utilisez l’indicatif pays complet (ex : +237..., +225..., +33...).');
   }
 
   const existing = sessions.get(number);
@@ -353,10 +375,13 @@ async function startSession(rawNumber) {
   }
 
   const { state, saveCreds } = await useMultiFileAuthState(sessionPath);
+  const waVersion = await getWaVersion();
 
   const sock = makeWASocket({
+    ...(waVersion ? { version: waVersion } : {}),
     logger: pino({ level: 'silent' }),
     browser: Browsers.ubuntu('Chrome'),
+    printQRInTerminal: false,
     auth: {
       creds: state.creds,
       keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' }))
@@ -375,6 +400,7 @@ async function startSession(rawNumber) {
     antivv: config.ANTIVV_DEFAULT,
     mode: config.MODE,
     connected: false,
+    readyForPairing: false,
     status: 'connecting',
     connectedAt: null,
     messagesHandled: 0,
@@ -386,9 +412,13 @@ async function startSession(rawNumber) {
   sock.ev.on('creds.update', saveCreds);
 
   sock.ev.on('connection.update', async (update) => {
-    const { connection, lastDisconnect } = update;
+    const { connection, lastDisconnect, qr } = update;
     const current = sessions.get(number);
     if (!current || current.sock !== sock) return;
+
+    if (qr) {
+      current.readyForPairing = true;
+    }
 
     if (connection === 'connecting') {
       current.status = 'connecting';
@@ -396,6 +426,7 @@ async function startSession(rawNumber) {
 
     if (connection === 'open') {
       current.connected = true;
+      current.readyForPairing = false;
       current.status = 'online';
       current.connectedAt = Date.now();
       console.log(`✅ Session connectée: +${number}`);
@@ -403,25 +434,31 @@ async function startSession(rawNumber) {
 
     if (connection === 'close') {
       current.connected = false;
+      current.readyForPairing = false;
       current.status = 'offline';
       const statusCode = new Boom(lastDisconnect?.error)?.output?.statusCode;
+      const isRegistered = Boolean(state.creds?.registered);
       const shouldReconnect =
-        !current.manualDisconnect && statusCode !== DisconnectReason.loggedOut;
+        !current.manualDisconnect &&
+        statusCode !== DisconnectReason.loggedOut &&
+        (isRegistered || statusCode === DisconnectReason.restartRequired);
 
       sessions.delete(number);
 
       if (shouldReconnect) {
-        console.log(`🔄 Reconnexion de +${number} dans 5s...`);
+        console.log(`🔄 Reconnexion de +${number} dans 3s (code ${statusCode || 'inconnu'})...`);
         setTimeout(() => {
           startSession(number).catch((err) => {
             console.error(`Erreur reconnexion +${number}:`, err.message);
           });
-        }, 5000);
+        }, 3000);
       } else {
-        try {
-          fs.rmSync(sessionPath, { recursive: true, force: true });
-        } catch {}
-        console.log(`🚪 Session déconnectée et supprimée: +${number}`);
+        if (statusCode === DisconnectReason.loggedOut || !isRegistered) {
+          try {
+            fs.rmSync(sessionPath, { recursive: true, force: true });
+          } catch {}
+        }
+        console.log(`🚪 Session fermée (+${number}, code ${statusCode || 'inconnu'})`);
       }
     }
   });
@@ -1378,6 +1415,55 @@ async function startSession(rawNumber) {
   return sock;
 }
 
+function waitForSocketReady(sock, sessionData, timeoutMs = 15000) {
+  if (sessionData?.readyForPairing) {
+    return Promise.resolve('qr');
+  }
+  if (sessionData?.connected) {
+    return Promise.resolve('open');
+  }
+
+  return new Promise((resolve, reject) => {
+    let settled = false;
+
+    const cleanup = () => {
+      clearTimeout(timer);
+      sock.ev.off('connection.update', onUpdate);
+    };
+
+    const onUpdate = (update) => {
+      if (settled) return;
+      if (update.qr) {
+        settled = true;
+        cleanup();
+        resolve('qr');
+      } else if (update.connection === 'open') {
+        settled = true;
+        cleanup();
+        resolve('open');
+      } else if (update.connection === 'close') {
+        settled = true;
+        cleanup();
+        const statusCode = new Boom(update.lastDisconnect?.error)?.output?.statusCode;
+        reject(
+          new Error(
+            `Connexion WhatsApp fermée (code ${statusCode || 'inconnu'}). Vérifiez le numéro avec son indicatif pays et réessayez.`
+          )
+        );
+      }
+    };
+
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error('Délai dépassé lors de la connexion aux serveurs WhatsApp. Réessayez.'));
+    }, timeoutMs);
+
+    sock.ev.on('connection.update', onUpdate);
+  });
+}
+
 async function pairNumber(rawNumber) {
   const num = getNumber(rawNumber);
   if (!isValidNumber(num)) {
@@ -1389,16 +1475,23 @@ async function pairNumber(rawNumber) {
 
   pairingLocks.add(num);
   try {
-    let sock = sessions.get(num)?.sock;
-    if (!sock) {
-      sock = await startSession(num);
-    }
-
-    if (sock.authState?.creds?.registered) {
+    let existing = sessions.get(num);
+    if (existing?.connected || existing?.sock?.authState?.creds?.registered) {
       throw new Error('Ce numéro est déjà associé et actif');
     }
 
-    await sleep(1800);
+    let sock = existing?.sock;
+    if (!sock) {
+      sock = await startSession(num);
+      existing = sessions.get(num);
+    }
+
+    const readyState = await waitForSocketReady(sock, existing, 15000);
+    if (readyState === 'open' || sock.authState?.creds?.registered) {
+      throw new Error('Ce numéro est déjà associé et actif');
+    }
+
+    await sleep(300);
     const rawCode = await sock.requestPairingCode(num);
     return {
       number: num,
